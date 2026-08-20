@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@chroma-core/default-embed": "^0.1.9",
+    "@upstash/vector": "^1.2.3",
+    "axios": "^1.16.1",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "node": "^24.16.0",
+    "openai": "^6.39.1",
+    "puppeteer": "^25.1.0"
+  },
+  "name": "chat-bot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC"
+}
