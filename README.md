@@ -544,6 +544,3 @@ MIT — do whatever you want with it.
 
 ---
 
-<p align="center">
-  Built by <a href="https://github.com/Soham271">Soham</a>
-</p>
