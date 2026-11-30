@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
   <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white" />
   <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" />
-  <img src="https://img.shields.io/badge/ChromaDB-FF6F00?style=for-the-badge&logo=databricks&logoColor=white" />
+  <img src="https://img.shields.io/badge/Upstash_Vector-00E9A3?style=for-the-badge&logo=upstash&logoColor=white" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" />
   <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
 </p>
@@ -36,7 +36,7 @@ DevScheduler does three things:
 
 2. **Nags you when you're slacking** — If you haven't solved anything today, it sends you an email reminder. It also sends countdown alerts before upcoming contests (60 min, 30 min, 15 min, 5 min, 1 min before start).
 
-3. **Lets you ask questions about your data** — There's a floating chatbot widget on every page. It uses RAG (Retrieval-Augmented Generation) with ChromaDB as the vector store and Gemini as the LLM. You can ask stuff like "what's my LeetCode rating?" or "when's the next Codeforces contest?" and it answers from your actual data.
+3. **Lets you ask questions about your data** — There's a floating chatbot widget on every page. It uses RAG (Retrieval-Augmented Generation) with Upstash Vector as the vector store and Gemini as the LLM. You can ask stuff like "what's my LeetCode rating?" or "when's the next Codeforces contest?" and it answers from your actual data.
 
 ### Platform Coverage
 
@@ -97,7 +97,7 @@ The system has three separate processes that need to be running:
 
 ┌─────────────────────────────────────────────────────────────────────┐
 │                  NODE.JS CHATBOT SERVICE (:3001)                     │
-│  Express · OpenAI SDK (Gemini) · ChromaDB                           │
+│  Express · OpenAI SDK (Gemini) · Upstash Vector                    │
 │                                                                      │
 │  ┌──────────┐  ┌──────────────┐  ┌──────────────┐                  │
 │  │  Routes  │→ │  Controller  │→ │  AI Service  │                  │
@@ -106,7 +106,7 @@ The system has three separate processes that need to be running:
 │  └──────────┘  └──────────────┘  └──────┬───────┘                  │
 │                                          │                           │
 │                                   ┌──────▼───────┐                  │
-│                                   │   ChromaDB   │                  │
+│                                   │   Upstash    │                  │
 │                                   │   (vectors)  │                  │
 │                                   └──────────────┘                  │
 └─────────────────────────────────────────────────────────────────────┘
@@ -174,11 +174,11 @@ The chatbot is a separate Node.js microservice that runs alongside the Go backen
 
 ### How It Works
 
-1. **Data Ingestion** — The scraper service (`scraperService.js`) can crawl and ingest content into ChromaDB as vector embeddings using the default embedding function.
+1. **Data Ingestion** — The scraper service (`scraperService.js`) can crawl and ingest content into Upstash Vector as embeddings (generated with ChromaDB's default embedding function).
 2. **Query Flow** — When you ask a question in the chat widget:
    - The frontend sends your message + user context (your platform IDs, upcoming contests) to the Go backend's `/chat` endpoint.
    - The Go backend proxies it to the Node.js service at `localhost:3001/api/chat`.
-   - The chatbot queries ChromaDB for the 15 most relevant context chunks.
+   - The chatbot queries Upstash Vector for the 15 most relevant context chunks.
    - It builds a prompt with the context + your user profile and sends it to Google Gemini (`gemini-2.5-flash`) via the OpenAI-compatible API.
    - The response comes back through the proxy to the frontend.
 3. **User Context** — The frontend automatically includes your platform usernames and upcoming contest schedule in every chat request, so the chatbot knows who you are without you having to tell it.
@@ -189,7 +189,7 @@ The chatbot is a separate Node.js microservice that runs alongside the Go backen
 chat-bot/
 ├── app.js                    # Express server entry point (port 3001)
 ├── config/
-│   └── db.js                 # ChromaDB + OpenAI (Gemini) client setup
+│   └── db.js                 # Upstash Vector + OpenAI (Gemini) client setup
 ├── controllers/
 │   ├── chatController.js     # Handles POST /api/chat requests
 │   └── ingestController.js   # Handles POST /api/ingest for data loading
@@ -197,8 +197,8 @@ chat-bot/
 │   ├── chatRouter.js         # /api/chat route
 │   └── ingestRouter.js       # /api/ingest route
 ├── services/
-│   ├── aiService.js          # RAG query logic (ChromaDB search → Gemini)
-│   └── scraperService.js     # Web scraper for ingesting data into ChromaDB
+│   ├── aiService.js          # RAG query logic (Upstash Vector search → Gemini)
+│   └── scraperService.js     # Web scraper for ingesting data into Upstash Vector
 └── .env                      # GEMINI_API_KEY, OPENROUTER_API_KEY
 ```
 
@@ -329,7 +329,7 @@ DevScheduler/
     ├── app.js                         # Express server (port 3001)
     ├── .env                           # GEMINI_API_KEY, OPENROUTER_API_KEY
     ├── config/
-    │   └── db.js                      # ChromaDB + Gemini client init
+    │   └── db.js                      # Upstash Vector + Gemini client init
     ├── controllers/
     │   ├── chatController.js          # Chat request handler
     │   └── ingestController.js        # Data ingestion handler
@@ -337,7 +337,7 @@ DevScheduler/
     │   ├── chatRouter.js              # POST /api/chat
     │   └── ingestRouter.js            # POST /api/ingest
     └── services/
-        ├── aiService.js               # ChromaDB query → Gemini completion
+        ├── aiService.js               # Upstash Vector query → Gemini completion
         └── scraperService.js          # Web scraper for data ingestion
 ```
 
@@ -353,12 +353,12 @@ DevScheduler/
 | Node.js | ≥ 18 | Chatbot service + frontend tooling |
 | Redis | ≥ 7.0 | Job queue, caching, deduplication |
 | MongoDB | ≥ 6.0 | User storage, registrations |
-| ChromaDB | latest | Vector store for the chatbot |
+| Upstash Vector | latest | Vector store for the chatbot |
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/Soham271/DevScheduler.git
+git clone https://github.com/d4nish01/DevScheduler.git
 cd DevScheduler
 ```
 
@@ -371,7 +371,6 @@ docker-compose up -d mongodb redis
 # Option B: Manually
 redis-server          # terminal 1
 mongod                # terminal 2
-chroma run            # terminal 3 (for chatbot)
 ```
 
 ### 3. Backend
@@ -523,9 +522,9 @@ jobs (Sorted Set)                                │ Scheduled jobs (score = run
 
 **Frontend:** React 19, Vite 5, Tailwind CSS v4, Framer Motion, Lucide React, React Router v6
 
-**Chatbot:** Node.js, Express, OpenAI SDK (Gemini-compatible), ChromaDB, Cheerio
+**Chatbot:** Node.js, Express, OpenAI SDK (Gemini-compatible), Upstash Vector, Cheerio
 
-**Infra:** Docker Compose, ChromaDB (vector store)
+**Infra:** Docker Compose, Upstash Vector (vector store)
 
 ---
 
@@ -544,3 +543,8 @@ MIT — do whatever you want with it.
 
 ---
 
+---
+
+<p align="center">
+  Co-built by Soham
+</p>
