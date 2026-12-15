@@ -413,24 +413,34 @@ EMAIL_SENDER=your-email@gmail.com
 EMAIL_PASSWORD=your-gmail-app-password     # Not your login password — generate at https://myaccount.google.com/apppasswords
 JWT_SECRET=pick-something-long-and-random
 
-# Database
+# Database and cache
 MONGO_URI=mongodb://localhost:27017/devscheduler
+REDIS_ADDR=localhost:6379
 
 # Google OAuth
 GOOGLE_CLIENT_ID=your-google-client-id
 
-# AI (used by Go backend for analysis features)
-AI_PROVIDER=gemini
-GEMINI_API_KEY=your-gemini-api-key
-AI_MODEL=gemini-2.5-flash
+# Outbound email and contest data
+RESEND_API_KEY=your-resend-key
+HACKEREARTH_API_KEY=your-hackerearth-key
+
+# Where the Go backend reaches the chatbot service
+CHATBOT_SERVICE_URL=http://localhost:3001
 ```
+
+Every variable in that block is read by the Go backend (`os.Getenv` under `Backend/`). The `AI_PROVIDER`, `GEMINI_API_KEY` and `AI_MODEL` names that used to be listed here are not read by the backend at all; the AI keys belong to the chatbot block below.
 
 ### Chatbot Environment Variables (`chat-bot/.env`)
 
 ```env
 GEMINI_API_KEY=your-gemini-api-key
 OPENROUTER_API_KEY=your-openrouter-key     # optional fallback
+UPSTASH_VECTOR_REST_URL=https://your-index.upstash.io
+UPSTASH_VECTOR_REST_TOKEN=your-upstash-token
+PORT=3001                                  # optional, defaults to 3001
 ```
+
+The chatbot reads the Gemini or OpenRouter key, the two Upstash Vector values and `PORT`; nothing else in `chat-bot/.env` is used.
 
 ---
 
